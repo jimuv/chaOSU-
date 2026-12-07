@@ -38,6 +38,7 @@ let mouseY = canvas.height / 2;
 let justClicked = false;
 let gameScreen = 'menu';
 let score = 0;
+let urTicks = [];
 let start = {
     x: canvas.width / 2,
     y: canvas.height / 2,
@@ -46,6 +47,8 @@ let start = {
     text: 'Start'
 };
 
+let hitSound = new Audio('assets/hit.mp3');
+let missSound = new Audio('assets/miss.mp3');
 canvas.style.cursor = 'none';
 canvas.addEventListener('mousemove', (event) => {
     // const rect = canvas.getBoundingClientRect();
@@ -77,7 +80,9 @@ window.addEventListener('keydown', (event) => {
      cursor1y = mouseY / 2
 
      if (Math.hypot(cursor1x - note.x, cursor1y - note.y) <= note.size / 2) {
-        score++;
+        hitSound.cloneNode().play();
+        score+=1*note.multi;
+        urTicks.push({offset: 1 - note.approach, alpha: 1});
         note.x = 50 + Math.random() * (canvas.width - 100);
         note.y = 50 + Math.random() * (canvas.height - 100);
         note.approach = 2.5;
@@ -88,7 +93,9 @@ window.addEventListener('keydown', (event) => {
         cursor2x = canvas.width - mouseX / 2
         cursor2y = mouseY / 2
         if (Math.hypot(cursor2x - note.x, cursor2y - note.y) <= note.size / 2) {
-            score++;
+            urTicks.push({offset: 1 - note.approach, alpha: 1});
+            score+=1*note.multi;
+            hitSound.cloneNode().play();
             note.x = 50 + Math.random() * (canvas.width - 100);
             note.y = 50 + Math.random() * (canvas.height - 100);
             note.approach = 2.5;
@@ -99,7 +106,9 @@ window.addEventListener('keydown', (event) => {
         cursor3x = mouseX / 2
         cursor3y = canvas.height - mouseY / 2
         if (Math.hypot(cursor3x - note.x, cursor3y - note.y) <= note.size / 2) {
-            score++;
+            score+=1*note.multi;
+            urTicks.push({offset: 1 - note.approach, alpha: 1});
+            hitSound.cloneNode().play();
             note.x = 50 + Math.random() * (canvas.width - 100);
             note.y = 50 + Math.random() * (canvas.height - 100);
             note.approach = 2.5;
@@ -110,7 +119,9 @@ window.addEventListener('keydown', (event) => {
         cursor4x = canvas.width - mouseX / 2
         cursor4y = canvas.height - mouseY / 2
         if (Math.hypot(cursor4x - note.x, cursor4y - note.y) <= note.size / 2) {
-            score++;
+            score+=1*note.multi;
+            urTicks.push({offset: 1 - note.approach, alpha: 1});
+            hitSound.cloneNode().play();
             note.x = 50 + Math.random() * (canvas.width - 100);
             note.y = 50 + Math.random() * (canvas.height - 100);
             note.approach = 2.5;
@@ -129,7 +140,8 @@ let note = {
     y: 200,
     size: 128,
     approach: 2.5,
-    approachspeed: 0.5
+    approachspeed: 0.5,
+    multi: 1
 }
 
 
@@ -166,12 +178,22 @@ function animate() {
     ctx.fillText('Score: ' + score, canvas.width - 100, 10);
 
     note.approach -= 0.02 * note.approachspeed;
-    if (note.approach <=1){
+
+    if (note.approach <= 0.1) {
         note.x = 50 + Math.random() * (canvas.width - 100);
         note.y = 50 + Math.random() * (canvas.height - 100);
         note.approach = 2.5;
+        missSound.cloneNode().play();
     }
 
+    const margin = Math.abs(note.approach - 1);
+    if (margin <= 0.25){
+        note.multi = 1;
+    } else if (margin <= 0.5){
+        note.multi = 0.5;
+    } else {
+        note.multi = 0.25;
+    }
     if (circle.complete && circle.naturalWidth > 0) {
         ctx.drawImage(circle, note.x - note.size / 2, note.y - note.size / 2, note.size, note.size);
     }
@@ -195,6 +217,27 @@ function animate() {
     }
     if (cursorImg4.complete) {
         ctx.drawImage(cursorImg4, canvas.width - mouseX / 2 - (cursorSize * cursor4) / 2, canvas.height - mouseY / 2 - (cursorSize * cursor4) / 2, (cursorSize * cursor4), (cursorSize * cursor4));
+    }
+        ctx.fillStyle = "rgb(231, 210, 118)";
+    ctx.fillRect((canvas.width / 2) - 120, canvas.height - 25, 240, 6);
+    ctx.fillStyle = "rgb(68, 204, 125)";
+    ctx.fillRect((canvas.width / 2) - 30, canvas.height - 25, 120, 6);
+    ctx.fillStyle = "rgb(113, 212, 199)";
+    ctx.fillRect((canvas.width / 2) - 30, canvas.height - 25, 60, 6);
+
+    ctx.fillStyle = 'white';
+    ctx.fillRect((canvas.width / 2) - 1, canvas.height - 32, 6, 20);
+
+    for (let i = urTicks.length - 1; i >= 0; i--) {
+        const tick = urTicks[i];
+        const clamped = Math.max(-1, Math.min(1, tick.offset));
+        const tickX = canvas.width / 2 + (clamped * 120) - 1.5;
+        ctx.fillStyle = `rgba(255, 255, 255, ${tick.alpha})`;
+        ctx.fillRect(tickX, canvas.height - 30, 3, 16);
+        tick.alpha -= 0.0075;
+        if (tick.alpha <= 0) {
+            urTicks.splice(i, 1);
+        }
     }
 }
 
