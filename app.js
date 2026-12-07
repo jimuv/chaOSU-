@@ -5,10 +5,109 @@ canvas.width = 800;
 canvas.height = 600;
 
 ctx.fillStyle = 'white';
-ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-ctx.fillStyle = 'black';
-ctx.font = 'bold 36px Arial';
-ctx.textAlign = 'center';
-ctx.textBaseline = 'middle';
-ctx.fillText('Hello, World! and hello chaOSU!', canvas.width / 2, canvas.height / 2);
+
+const cursorImg = new Image();
+cursorImg.src = 'assets/cursor.png';
+const cursorImg1 = new Image();
+cursorImg1.src = 'assets/cursor.png';
+const cursorImg2 = new Image();
+cursorImg2.src = 'assets/Gcursor.png';
+const cursorImg3 = new Image();
+cursorImg3.src = 'assets/Bcursor.png';
+const cursorImg4 = new Image();
+cursorImg4.src = 'assets/Ycursor.png';
+
+const cursorSize = 48;
+let cursor1 = 1;
+let cursor2 = 1;
+let cursor3 = 1;
+let cursor4 = 1;
+let mouseX = canvas.width / 2;
+let mouseY = canvas.height / 2;
+let justClicked = false;
+let gameScreen = 'menu';
+let start = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    width: 50,
+    height: 50,
+    text: 'Start'
+};
+
+canvas.style.cursor = 'none';
+canvas.addEventListener('mousemove', (event) => {
+    // const rect = canvas.getBoundingClientRect();
+    // mouseX = (event.clientX - rect.left) * (canvas.width / rect.width);
+    // mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
+    if (document.pointerLockElement === canvas) {
+        mouseX += event.movementX;
+        mouseY += event.movementY;
+        mouseX = Math.max(0, Math.min(canvas.width, mouseX));
+        mouseY = Math.max(0, Math.min(canvas.height, mouseY));
+    } else {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = (event.clientX - rect.left) * (canvas.width / rect.width);
+        mouseY = (event.clientY - rect.top) * (canvas.height / rect.height);
+    }
+});
+
+canvas.addEventListener('mousedown', () => {
+    justClicked = true;
+});
+
+window.addEventListener('keydown', (event) => {
+    if (event.repeat || gameScreen !== 'game') return;
+    const k = event.key.toLowerCase();
+    if (k === 'q') cursor1 = 1.35;
+    if (k === 'w') cursor2 = 1.35;
+    if (k === 'a') cursor3 = 1.35;
+    if (k === 's') cursor4 = 1.35;
+});
+function animate() {
+    ctx.fillStyle = 'rgb(51, 51, 53)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (gameScreen === 'menu') {
+    ctx.fillStyle = 'black';
+    ctx.font = 'bold 36px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Hello, World! and hello chaOSU!', canvas.width / 2, canvas.height / 2); 
+    
+    ctx.fillStyle = 'green';
+    ctx.fillRect(start.x, start.y, start.width, start.height);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 24px Arial';
+    ctx.fillText(start.text, start.x + start.width / 2, start.y + start.height / 2);
+
+    if (cursorImg.complete) {
+        ctx.drawImage(cursorImg, mouseX - cursorSize / 2, mouseY - cursorSize / 2, cursorSize, cursorSize);
+    }
+
+    if (mouseX >= start.x && mouseX <= start.x + start.width && mouseY >= start.y && mouseY <= start.y + start.height && justClicked) {
+        gameScreen = 'game';
+        canvas.requestPointerLock();
+    }
+} else if (gameScreen === 'game') {
+    cursor1 = Math.max(1, cursor1 * 0.95);
+    cursor2 = Math.max(1, cursor2 * 0.95);
+    cursor3 = Math.max(1, cursor3 * 0.95);
+    cursor4 = Math.max(1, cursor4 * 0.95);
+    if (cursorImg1.complete) {
+        ctx.drawImage(cursorImg1, mouseX / 2 - (cursorSize * cursor1) / 2, mouseY / 2 - (cursorSize * cursor1) / 2, cursorSize * cursor1, cursorSize * cursor1);
+    }
+    if (cursorImg2.complete) {
+        ctx.drawImage(cursorImg2, canvas.width - mouseX / 2 - (cursorSize * cursor2) / 2, mouseY / 2 - (cursorSize * cursor2) / 2, (cursorSize * cursor2), (cursorSize * cursor2));
+    }
+    if (cursorImg3.complete) {
+        ctx.drawImage(cursorImg3, mouseX / 2 - (cursorSize * cursor3) / 2, canvas.height - mouseY / 2 - (cursorSize * cursor3) / 2, (cursorSize * cursor3), (cursorSize * cursor3));
+    }
+    if (cursorImg4.complete) {
+        ctx.drawImage(cursorImg4, canvas.width - mouseX / 2 - (cursorSize * cursor4) / 2, canvas.height - mouseY / 2 - (cursorSize * cursor4) / 2, (cursorSize * cursor4), (cursorSize * cursor4));
+    }
+}
+
+    justClicked = false;
+    requestAnimationFrame(animate);
+}
+animate();
