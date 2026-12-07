@@ -23,10 +23,21 @@ let cursor1 = 1;
 let cursor2 = 1;
 let cursor3 = 1;
 let cursor4 = 1;
+
+let cursor1x = 0;
+let cursor1y = 0;
+let cursor2x = 0;
+let cursor2y = 0;
+let cursor3x = 0;
+let cursor3y = 0;
+let cursor4x = 0;
+let cursor4y = 0;
+
 let mouseX = canvas.width / 2;
 let mouseY = canvas.height / 2;
 let justClicked = false;
 let gameScreen = 'menu';
+let score = 0;
 let start = {
     x: canvas.width / 2,
     y: canvas.height / 2,
@@ -59,10 +70,52 @@ canvas.addEventListener('mousedown', () => {
 window.addEventListener('keydown', (event) => {
     if (event.repeat || gameScreen !== 'game') return;
     const k = event.key.toLowerCase();
-    if (k === 'q') cursor1 = 1.35;
-    if (k === 'w') cursor2 = 1.35;
-    if (k === 'a') cursor3 = 1.35;
-    if (k === 's') cursor4 = 1.35;
+    if (k === 'q'){
+
+     cursor1 = 1.35;
+     cursor1x = mouseX / 2
+     cursor1y = mouseY / 2
+
+     if (Math.hypot(cursor1x - note.x, cursor1y - note.y) <= note.size / 2) {
+        score++;
+        note.x = 50 + Math.random() * (canvas.width - 100);
+        note.y = 50 + Math.random() * (canvas.height - 100);
+        note.approach = 2.5;
+     }
+}
+    if (k === 'w') {
+        cursor2 = 1.35;
+        cursor2x = canvas.width - mouseX / 2
+        cursor2y = mouseY / 2
+        if (Math.hypot(cursor2x - note.x, cursor2y - note.y) <= note.size / 2) {
+            score++;
+            note.x = 50 + Math.random() * (canvas.width - 100);
+            note.y = 50 + Math.random() * (canvas.height - 100);
+            note.approach = 2.5;
+        }
+}
+    if (k === 'a') {
+        cursor3 = 1.35;
+        cursor3x = mouseX / 2
+        cursor3y = canvas.height - mouseY / 2
+        if (Math.hypot(cursor3x - note.x, cursor3y - note.y) <= note.size / 2) {
+            score++;
+            note.x = 50 + Math.random() * (canvas.width - 100);
+            note.y = 50 + Math.random() * (canvas.height - 100);
+            note.approach = 2.5;
+        }
+}
+    if (k === 's') {
+        cursor4 = 1.35;
+        cursor4x = canvas.width - mouseX / 2
+        cursor4y = canvas.height - mouseY / 2
+        if (Math.hypot(cursor4x - note.x, cursor4y - note.y) <= note.size / 2) {
+            score++;
+            note.x = 50 + Math.random() * (canvas.width - 100);
+            note.y = 50 + Math.random() * (canvas.height - 100);
+            note.approach = 2.5;
+        }
+}
 });
 
 
@@ -105,6 +158,12 @@ function animate() {
         canvas.requestPointerLock();
     }
 } else if (gameScreen === 'game') {
+
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Score: ' + score, canvas.width - 100, 10);
 
     note.approach -= 0.02 * note.approachspeed;
     if (note.approach <=1){
