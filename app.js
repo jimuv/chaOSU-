@@ -64,6 +64,22 @@ window.addEventListener('keydown', (event) => {
     if (k === 'a') cursor3 = 1.35;
     if (k === 's') cursor4 = 1.35;
 });
+
+
+const circle = new Image();
+circle.src = 'assets/tap.png';
+const approach = new Image();
+approach.src = 'assets/approach.png';
+
+let note = {
+    x: 200,
+    y: 200,
+    size: 128,
+    approach: 2.5,
+    approachspeed: 0.5
+}
+
+
 function animate() {
     ctx.fillStyle = 'rgb(51, 51, 53)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -89,6 +105,22 @@ function animate() {
         canvas.requestPointerLock();
     }
 } else if (gameScreen === 'game') {
+
+    note.approach -= 0.02 * note.approachspeed;
+    if (note.approach <=1){
+        note.x = 50 + Math.random() * (canvas.width - 100);
+        note.y = 50 + Math.random() * (canvas.height - 100);
+        note.approach = 2.5;
+    }
+
+    if (circle.complete && circle.naturalWidth > 0) {
+        ctx.drawImage(circle, note.x - note.size / 2, note.y - note.size / 2, note.size, note.size);
+    }
+    if (approach.complete && approach.naturalWidth > 0) {
+        ctx.drawImage(approach, note.x - note.size * note.approach / 2, note.y - note.size * note.approach / 2, note.size * note.approach, note.size * note.approach);
+    }
+
+
     cursor1 = Math.max(1, cursor1 * 0.95);
     cursor2 = Math.max(1, cursor2 * 0.95);
     cursor3 = Math.max(1, cursor3 * 0.95);
