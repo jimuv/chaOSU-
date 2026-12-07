@@ -221,7 +221,7 @@ function animate() {
         ctx.fillStyle = "rgb(231, 210, 118)";
     ctx.fillRect((canvas.width / 2) - 120, canvas.height - 25, 240, 6);
     ctx.fillStyle = "rgb(68, 204, 125)";
-    ctx.fillRect((canvas.width / 2) - 30, canvas.height - 25, 120, 6);
+    ctx.fillRect((canvas.width / 2) - 60, canvas.height - 25, 120, 6);
     ctx.fillStyle = "rgb(113, 212, 199)";
     ctx.fillRect((canvas.width / 2) - 30, canvas.height - 25, 60, 6);
 
