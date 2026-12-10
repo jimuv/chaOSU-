@@ -1,2 +1,2 @@
-# chaOSU-
-chaos + osu! = chaOSU!
+# kaosu
+chaos + osu! = kaosu
