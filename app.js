@@ -153,7 +153,7 @@ function animate() {
     ctx.font = 'bold 36px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Hello, World! and hello chaOSU!', canvas.width / 2, canvas.height / 2); 
+    ctx.fillText('Hello, World! and hello kaosu', canvas.width / 2, canvas.height / 2); 
     
     ctx.fillStyle = 'green';
     ctx.fillRect(start.x, start.y, start.width, start.height);
