@@ -184,7 +184,7 @@ window.addEventListener('keydown', (event) => {
             hitSound.cloneNode().play();
             tutorialStep++;
             if (tutorialStep >= tutorialSteps.length) {
-                gameScreen = 'game';
+                gameScreen = 'menu';
             }
             
         }
