@@ -95,6 +95,13 @@ canvas.addEventListener('mousedown', () => {
 });
 
 window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && gameScreen === 'demo') {
+        song.pause();
+        song.currentTime = 0;
+        gameScreen = 'menu';
+        document.exitPointerLock();
+        return;
+    }
     if (event.repeat || (gameScreen !== 'game' && gameScreen !== 'tutorial' && gameScreen !== 'demo')) return;
     const k = event.key.toLowerCase();
     if (gameScreen === 'demo') {
@@ -129,14 +136,14 @@ window.addEventListener('keydown', (event) => {
             target.hit = true;
             hitSound.cloneNode().play();
             const diff = Math.abs(target.time - t);
-            if (diff <= 0.1) {
-                score += 1;
-            } else if (diff <= 0.2) {
-                score += 0.5;
-            } else {
-                score += 0.25;
-            }
-
+            // if (diff <= 0.1) {
+            //     score += 1;
+            // } else if (diff <= 0.2) {
+            //     score += 0.5;
+            // } else {
+            //     score += 0.25;
+            // }
+            score += (diff <= 0.1 ? 1 : diff <= 0.2 ? 0.5 : 0.25) * songSpeed;
             urTicks.push({offset: (t - target.time) / 0.25, alpha: 1});
             
         }
@@ -263,11 +270,10 @@ const tutorialSteps = [
 ]
 
 const song = new Audio('assets/song.mp3'); // sorry if this is garbage :skull:
-fetch(song.src).then(r => console.log('fetch:', r.status, r.headers.get('content-type'))).catch(e => console.log('fetch failed:', e.message));
-console.log('src:', song.src);
 const BPM = 120;
 const secondsPerBeat = 60 / BPM;
 const chartOffset = 0;
+let songSpeed = 1;
 const tutorialChart = [
     {beat: 0.532, x: 200, y: 450},
     {beat: 1.032, x: 130, y: 150},
@@ -327,11 +333,24 @@ function animate() {
     start.x += (logoXStart - start.x) * 0.1;
     tutorialButton.x += (logoXStart - tutorialButton.x) * 0.1;
     
-    
+    const speedY = tutorialButton.y + 65;
+    const slowerBox = {x: tutorialButton.x,
+        y: speedY,
+        width: 50,
+        height: 40};
+    const fasterBox = {
+        x: tutorialButton.x + tutorialButton.width - 50,
+        y: speedY,
+        width: 50,
+        height: 40
+    }
+    const box = (button) => mouseX >= button.x && mouseX <= button.x + button.width && mouseY >= button.y && mouseY <= button.y + button.height;
     const hoveringLogo = Math.hypot(mouseX - logo.x, mouseY - logo.y) <= logo.size / 2;
     const hoveringDemo = menuOpen && !hoveringLogo && mouseX >= demoButton.x && mouseX <= demoButton.x + demoButton.width && mouseY >= demoButton.y && mouseY <= demoButton.y + demoButton.height;
     const hoveringStart = menuOpen && !hoveringLogo && !hoveringDemo && mouseX >= start.x && mouseX <= start.x + start.width && mouseY >= start.y && mouseY <= start.y + start.height;
     const hoveringTutorial = menuOpen && !hoveringLogo && !hoveringDemo && !hoveringStart && mouseX >= tutorialButton.x && mouseX <= tutorialButton.x + tutorialButton.width && mouseY >= tutorialButton.y && mouseY <= tutorialButton.y + tutorialButton.height;
+    const slower = menuOpen && !hoveringLogo && !hoveringDemo && !hoveringStart && !hoveringTutorial && box(slowerBox);
+    const faster = menuOpen && !hoveringLogo && !hoveringDemo && !hoveringStart && !hoveringTutorial && box(fasterBox);
     const logoScale = hoveringLogo ? 1.06 : 1;
     logo.scale += (logoScale - logo.scale) * 0.1;
 
@@ -357,6 +376,22 @@ function animate() {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(tutorialButton.text, tutorialButton.x + tutorialButton.width / 2, tutorialButton.y + tutorialButton.height / 2);
+
+        ctx.fillStyle = slower ? 'rgb(4, 0, 255)' : 'rgb(0, 16, 107)';
+        ctx.fillRect(slowerBox.x, slowerBox.y, slowerBox.width, slowerBox.height);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('-', slowerBox.x + slowerBox.width / 2, slowerBox.y + slowerBox.height / 2);
+        ctx.fillStyle = faster ? 'rgb(4, 0, 255)' : 'rgb(0, 16, 107)';
+        ctx.fillRect(fasterBox.x, fasterBox.y, fasterBox.width, fasterBox.height);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', fasterBox.x + fasterBox.width / 2, fasterBox.y + fasterBox.height / 2);
+        ctx.fillText(songSpeed.toFixed(1) + 'x', slowerBox.x + slowerBox.width + 60, slowerBox.y + slowerBox.height / 2);
     }
     const logoSize = logo.size * logo.scale;
 
@@ -370,6 +405,10 @@ function animate() {
         } else if (hoveringStart) {
             gameScreen = 'game';
             canvas.requestPointerLock();
+        } else if (slower) {
+            songSpeed = Math.max(0.1, songSpeed - 0.1);
+        } else if (faster) {
+            songSpeed = Math.min(2, songSpeed + 0.1);
         } else if (hoveringTutorial) {
             tutorialStep = 0;
             gameScreen = 'tutorial';
@@ -382,6 +421,7 @@ function animate() {
             score = 0;
             urTicks = [];
             song.currentTime = 0;
+            song.playbackRate = songSpeed;
             song.play().catch(err => console.error('song failed:', err));
             gameScreen = 'demo';
             canvas.requestPointerLock();
@@ -425,7 +465,7 @@ function animate() {
         ctx.font = 'bold 24px Arial';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('Score: ' + score, canvas.width - 100, 10);
+        ctx.fillText('Score: ' + score, canvas.width - 400, 10);
 
         const time = song.currentTime;
         for (const note of tutorialChart) {
@@ -494,7 +534,7 @@ cursor1 = Math.max(1, cursor1 * 0.95);
     ctx.font = 'bold 24px Arial';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('Score: ' + score, canvas.width - 100, 10);
+    ctx.fillText('Score: ' + score, canvas.width - 400, 10);
 
     note.approach -= 0.02 * note.approachspeed;
 
