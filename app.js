@@ -40,12 +40,29 @@ let gameScreen = 'menu';
 let score = 0;
 let urTicks = [];
 let start = {
-    x: canvas.width / 2,
-    y: canvas.height / 2,
-    width: 50,
-    height: 50,
+    x: canvas.width / 2 - 110,
+    y: canvas.height / 2 - 65,
+    width: 240,
+    height: 55,
     text: 'Start'
 };
+let tutorialButton = {
+    x: canvas.width / 2 - 110,
+    y: canvas.height / 2 + 10,
+    width: 240,
+    height: 55,
+    text: 'Tutorial'
+};
+const logoImg = new Image();
+logoImg.src = 'assets/logo.png';
+
+let menuOpen = false;
+let logo = {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+    size: 240,
+    scale: 1,
+}
 
 let hitSound = new Audio('assets/hit.mp3');
 let missSound = new Audio('assets/miss.mp3');
@@ -71,8 +88,48 @@ canvas.addEventListener('mousedown', () => {
 });
 
 window.addEventListener('keydown', (event) => {
-    if (event.repeat || gameScreen !== 'game') return;
+    if (event.repeat || (gameScreen !== 'game' && gameScreen !== 'tutorial')) return;
     const k = event.key.toLowerCase();
+
+    if (gameScreen === 'tutorial'){
+        const step = tutorialSteps[tutorialStep];
+        if (k !== step.key) return;
+
+        let cursorX = 0;
+        let cursorY = 0;
+
+        if (k === 'q') {
+            cursor1 = 1.35;
+            cursorX = mouseX / 2;
+            cursorY = mouseY / 2;
+        }
+        if (k === 'w') {
+            cursor2 = 1.35;
+            cursorX = canvas.width - mouseX / 2;
+            cursorY = mouseY / 2;
+        }
+        if (k === 'a') {
+            cursor3 = 1.35;
+            cursorX = mouseX / 2;
+            cursorY = canvas.height - mouseY / 2;
+        }
+        if (k === 's') {
+            cursor4 = 1.35;
+            cursorX = canvas.width - mouseX / 2;
+            cursorY = canvas.height - mouseY / 2;
+        }
+
+
+        if (Math.hypot(cursorX - step.x, cursorY - step.y) <= note.size / 2) {
+            hitSound.cloneNode().play();
+            tutorialStep++;
+            if (tutorialStep >= tutorialSteps.length) {
+                gameScreen = 'game';
+            }
+            
+        }
+        return;
+    }
     if (k === 'q'){
 
      cursor1 = 1.35;
@@ -144,32 +201,143 @@ let note = {
     multi: 1
 }
 
+let tutorialStep = 0;
+const tutorialSteps = [
+    {key: 'q', x: 200, y: 150, label: 'Press Q to hit using top left cursor'},
+    {key: 'w', x: 600, y: 150, label: 'Press W to hit using top right cursor'},
+    {key: 'a', x: 200, y: 450, label: 'Press A to hit using bottom left cursor'},
+    {key: 's', x: 600, y: 450, label: 'Press S to hit using bottom right cursor'},
+]
 
+const song = new Audio('assets/song.mp3'); // sorry if this is garbage :skull:
+const BPM = 120;
+const secondsPerBeat = 60 / BPM;
+
+const tutorialChart = [
+    {beat: 1, x: 200, y: 150},
+    {beat: 2, x: 600, y: 150},
+    {beat: 3, x: 200, y: 450},
+    {beat: 3.5, x: 600, y: 450},
+    {beat: 4.5, x: 200, y: 150},
+    {beat: 5.5, x: 600, y: 150},
+    {beat: 6.5, x: 200, y: 450},
+    {beat: 7.5, x: 600, y: 450},
+    {beat: 9, x: 200, y: 150},
+    {beat: 10, x: 600, y: 150},
+    {beat: 11, x: 200, y: 450},
+    {beat: 12, x: 600, y: 450},
+    {beat: 13, x: 200, y: 150},
+    {beat: 14, x: 600, y: 150},
+    {beat: 15, x: 200, y: 450},
+    {beat: 16, x: 600, y: 450},
+    {beat: 17, x: 200, y: 150},
+    {beat: 18, x: 600, y: 150},
+].map(note => ({...note, time: note.beat * secondsPerBeat, hit: false}));
 function animate() {
     ctx.fillStyle = 'rgb(51, 51, 53)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (gameScreen === 'menu') {
-    ctx.fillStyle = 'black';
-    ctx.font = 'bold 36px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Hello, World! and hello kaosu', canvas.width / 2, canvas.height / 2); 
+    // ctx.fillStyle = 'black';
+    // ctx.font = 'bold 36px Arial';
+    // ctx.textAlign = 'center';
+    // ctx.textBaseline = 'middle';
+    // ctx.fillText('Hello, World! and hello kaosu', canvas.width / 2, canvas.height / 2); 
     
-    ctx.fillStyle = 'green';
-    ctx.fillRect(start.x, start.y, start.width, start.height);
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 24px Arial';
-    ctx.fillText(start.text, start.x + start.width / 2, start.y + start.height / 2);
+    // ctx.fillStyle = 'green';
+    // ctx.fillRect(start.x, start.y, start.width, start.height);
+    // ctx.fillStyle = 'white';
+    // ctx.font = 'bold 24px Arial';
+    // ctx.fillText(start.text, start.x + start.width / 2, start.y + start.height / 2);
 
-    if (cursorImg.complete) {
+
+    // if (mouseX >= start.x && mouseX <= start.x + start.width && mouseY >= start.y && mouseY <= start.y + start.height && justClicked) {
+    //     gameScreen = 'game';
+    //     canvas.requestPointerLock();
+    // }
+
+    const logoXEnd = menuOpen ? canvas.width / 2 - 110 : canvas.width / 2;
+    const logoXStart = menuOpen ? logoXEnd + 80 : canvas.width / 2 - start.width / 2;
+
+    logo.x += (logoXEnd - logo.x) * 0.1;
+    start.x += (logoXStart - start.x) * 0.1;
+    tutorialButton.x += (logoXStart - tutorialButton.x) * 0.1;
+
+    
+    const hoveringLogo = Math.hypot(mouseX - logo.x, mouseY - logo.y) <= logo.size / 2;
+    const hoveringStart = menuOpen && !hoveringLogo && mouseX >= start.x && mouseX <= start.x + start.width && mouseY >= start.y && mouseY <= start.y + start.height;
+    const hoveringTutorial = menuOpen && !hoveringLogo && !hoveringStart && mouseX >= tutorialButton.x && mouseX <= tutorialButton.x + tutorialButton.width && mouseY >= tutorialButton.y && mouseY <= tutorialButton.y + tutorialButton.height;
+
+    const logoScale = hoveringLogo ? 1.06 : 1;
+    logo.scale += (logoScale - logo.scale) * 0.1;
+
+    if (menuOpen || start.x > logo.x){
+        ctx.fillStyle = hoveringStart ? 'rgb(4, 0, 255)' : 'rgb(0, 16, 107)';
+        ctx.fillRect(start.x, start.y, start.width, start.height);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(start.text, start.x + start.width / 2, start.y + start.height / 2);
+        ctx.fillStyle = hoveringTutorial ? 'rgb(4, 0, 255)' : 'rgb(0, 16, 107)';
+        ctx.fillRect(tutorialButton.x, tutorialButton.y, tutorialButton.width, tutorialButton.height);
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tutorialButton.text, tutorialButton.x + tutorialButton.width / 2, tutorialButton.y + tutorialButton.height / 2);
+    }
+    const logoSize = logo.size * logo.scale;
+
+    if (logoImg.complete) {
+        ctx.drawImage(logoImg, logo.x - logoSize / 2, logo.y - logoSize / 2, logoSize, logoSize);
+    }
+
+    if (justClicked){
+        if(hoveringLogo){
+            menuOpen = !menuOpen;
+        } else if (hoveringStart) {
+            gameScreen = 'game';
+            canvas.requestPointerLock();
+        } else if (hoveringTutorial) {
+            tutorialStep = 0;
+            gameScreen = 'tutorial';
+            canvas.requestPointerLock();
+        }
+    }
+        if (cursorImg.complete) {
         ctx.drawImage(cursorImg, mouseX - cursorSize / 2, mouseY - cursorSize / 2, cursorSize, cursorSize);
     }
+} else if (gameScreen === 'tutorial') {
+    const step = tutorialSteps[tutorialStep];
 
-    if (mouseX >= start.x && mouseX <= start.x + start.width && mouseY >= start.y && mouseY <= start.y + start.height && justClicked) {
-        gameScreen = 'game';
-        canvas.requestPointerLock();
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(step.label, canvas.width / 2, 50);
+
+    if (circle.complete && circle.naturalWidth > 0) {
+        ctx.drawImage(circle, step.x - note.size / 2, step.y - note.size / 2, note.size, note.size);
     }
-} else if (gameScreen === 'game') {
+
+
+    cursor1 = Math.max(1, cursor1 * 0.95);
+    cursor2 = Math.max(1, cursor2 * 0.95);
+    cursor3 = Math.max(1, cursor3 * 0.95);
+    cursor4 = Math.max(1, cursor4 * 0.95);
+    if (cursorImg1.complete) {
+        ctx.drawImage(cursorImg1, mouseX / 2 - (cursorSize * cursor1) / 2, mouseY / 2 - (cursorSize * cursor1) / 2, cursorSize * cursor1, cursorSize * cursor1);
+    }
+    if (cursorImg2.complete) {
+        ctx.drawImage(cursorImg2, canvas.width - mouseX / 2 - (cursorSize * cursor2) / 2, mouseY / 2 - (cursorSize * cursor2) / 2, (cursorSize * cursor2), (cursorSize * cursor2));
+    }
+    if (cursorImg3.complete) {
+        ctx.drawImage(cursorImg3, mouseX / 2 - (cursorSize * cursor3) / 2, canvas.height - mouseY / 2 - (cursorSize * cursor3) / 2, (cursorSize * cursor3), (cursorSize * cursor3));
+    }
+    if (cursorImg4.complete) {
+        ctx.drawImage(cursorImg4, canvas.width - mouseX / 2 - (cursorSize * cursor4) / 2, canvas.height - mouseY / 2 - (cursorSize * cursor4) / 2, (cursorSize * cursor4), (cursorSize * cursor4));
+    }
+}else if (gameScreen === 'game') {
 
     ctx.fillStyle = 'white';
     ctx.font = 'bold 24px Arial';
